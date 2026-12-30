@@ -294,7 +294,8 @@ Configuration steps, scripts and tools i use on windows machines. Feel free to s
     - select `Dev Shell` as default profile
     - click `Save`
 
-11. Back at the elevated command prompt, run the following
+11. Configure Git in a Command Prompt under your own Windows account. Substitute
+    your name and GitHub email address in the first two commands.
 
     ```
     git config --global user.name "Your Name Here"
@@ -305,22 +306,60 @@ Configuration steps, scripts and tools i use on windows machines. Feel free to s
     git config --global core.filemode false
     git config --global fetch.prune true
     git config --global pull.rebase true
-    git config --global core.autocrlf true
+    git config --global core.autocrlf input
     git config --global core.safecrlf false
     
     git config --global alias.lga "log --graph --oneline --all --decorate"
     git config --global alias.sync "pull --rebase --autostash"
 
-    git config --global core.editor nvim
-
-    git config --global --add safe.directory '*'
+    git config --global core.editor "code --wait"
     ```
 
-12. Copy `.gitmessage` to %USERPROFILE%
+12. Clone these notes using HTTPS and copy the commit template to your profile.
+    If you already have a clone, open its `machine-config` folder and start
+    with the `copy` command.
 
     ```cmd
-    copy .gitmessage %USERPROFILE%
+    git clone https://github.com/seank-com/notes.git "%USERPROFILE%\notes"
+    cd /d "%USERPROFILE%\notes\machine-config"
+    copy .gitmessage "%USERPROFILE%\.gitmessage"
     git config --global commit.template "%USERPROFILE%\.gitmessage"
+    git config --global --list
+    ```
+
+    **Restore SSH access to the DGX Spark and Mac mini**
+
+    I use HTTPS for GitHub and SSH from Windows so local Codex can work with
+    the agents running on these two machines.
+
+    - Before wiping a machine, make sure you have a trusted copy of
+      `%USERPROFILE%\.ssh\config`, `known_hosts`, `id_ed25519` and
+      `id_ed25519.pub` on another machine or encrypted backup.
+    - Use an encrypted drive to transfer those four files. In Explorer, open
+      `%USERPROFILE%`, create `.ssh` if needed and copy the files into it.
+      Keep the name `config` without a `.txt` extension. Back up and reconcile
+      any existing files before replacing them. Keep the private key
+      `id_ed25519` out of Git and shared folders.
+    - Open `%USERPROFILE%\.ssh\config` and find the two names after `Host`.
+      Both entries use `IdentityFile ~/.ssh/id_ed25519` and `BatchMode yes`.
+      In PowerShell, run the following once for each machine.
+
+    ```powershell
+    $aliasName = Read-Host "SSH host alias"
+    ssh -o BatchMode=no -o StrictHostKeyChecking=ask $aliasName hostname
+    ```
+
+    A known host should print its name without prompting. For a new host,
+    compare the fingerprint with the one on the remote machine before typing
+    `yes` to save it in `known_hosts`. For an ED25519 host key, run
+    `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` at the remote machine's
+    console. If SSH warns that a key has changed, stop and verify why.
+
+    In the same PowerShell window, check that Codex can connect without a
+    prompt. This should print the same hostname.
+
+    ```powershell
+    ssh -o BatchMode=yes $aliasName hostname
     ```
   
 13. Update hosts file
@@ -390,6 +429,8 @@ Configuration steps, scripts and tools i use on windows machines. Feel free to s
     winget install --id Overwolf.CurseForge -e --source winget
     winget install --id Docker.DockerDesktop -e --source winget
     winget install --id Elgato.StreamDeck -e --source winget
+    winget install --id Gyan.FFmpeg -e
+    winget install --id ImageMagick.ImageMagick -e
     ```
 
     Install [Battle.net](https://download.battle.net/en-us/desktop) using Blizzard's
@@ -406,19 +447,29 @@ Configuration steps, scripts and tools i use on windows machines. Feel free to s
 
     ![alt text](../docs/img/StreamDeckImport.jpg "Import Settings")
 
-18. Install Handy (Optional - helpful for transcribing speech into notes)
+19. Install Hex for dictation
 
-    Handy is a free, open-source speech-to-text application that works entirely offline. Since there doesn't appear to be a winget command for it yet, it will need to be downloaded manually.
+    - Download and run the stable Windows installer from [Hex](https://github.com/anomalyco/hex#readme)
+    - Launch Hex, allow microphone access and let it download the speech model
+    - Open settings from the Hex icon in the system tray, set the dictation
+      shortcut to <kbd>Right Alt</kbd> and select `Hold` mode
+    - Click in Notepad, hold <kbd>Right Alt</kbd> while speaking and release
+      it to insert the text
 
-    - Visit [https://handy.computer](https://handy.computer)
-    - Navigate to [https://handy.computer/download](https://handy.computer/download)
-    - Click on "Windows x64 .exe" (approximately 12.6MB)
-    - Run the downloaded installer and follow the installation wizard
-    - Launch Handy and grant microphone and accessibility permissions when prompted
-    - If prompted to select a model, Parakeet V3 is recommended (works well)
-    - The default keyboard shortcut is typically <kbd>Ctrl</kbd>+<kbd>Spacebar</kbd>
+20. Install Kokoro Clipboard TTS
 
-19. Install AutoHotkey and configure clipboard-to-keystrokes
+    - Download and run the Windows installer from the latest
+      [Kokoro Clipboard TTS release](https://github.com/seanbud/Kokoro-Clipboard-TTS/releases/latest)
+    - Launch Kokoro, open Settings, select Jessica (`af_jessica`) and enable
+      the <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd> shortcut
+    - Press <kbd>Win</kbd>+<kbd>R</kbd>, enter `shell:startup` and press <kbd>Enter</kbd>
+    - Right click in the Startup folder, select New, select Shortcut and browse
+      to `C:\Program Files\kokoro-clipboard-tts\kokoro-clipboard-tts.exe`
+    - Click Next, name the shortcut `kokoro-clipboard-tts` and click Finish
+    - After signing out and back in, copy a sentence and press
+      <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd> to hear it read aloud
+
+21. Install AutoHotkey and configure clipboard-to-keystrokes
 
     Install AutoHotkey v2:
 
